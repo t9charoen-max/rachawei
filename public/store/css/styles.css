@@ -172,12 +172,12 @@
       animation: shine 0.7s ease;
     }
 
-    /* Header */
+    /* Header — sits below the promo bar; solid fill so search cannot show through */
     header {
       position: sticky;
-      top: 0;
+      top: var(--shop-promo-height, 0px);
       z-index: 100;
-      background: var(--glass);
+      background: #f8f7f2;
       backdrop-filter: blur(18px) saturate(1.35);
       -webkit-backdrop-filter: blur(18px) saturate(1.35);
       border-bottom: 1px solid var(--header-border);
@@ -193,6 +193,7 @@
     }
 
     [data-theme="dark"] header {
+      background: #14100c;
       box-shadow:
         0 1px 0 rgba(255, 255, 255, 0.04) inset,
         0 10px 30px rgba(0, 0, 0, 0.35);
@@ -1387,7 +1388,7 @@
       line-height: 1.35;
       position: sticky;
       top: 0;
-      z-index: 48;
+      z-index: 110;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 2px 8px rgba(44, 36, 27, 0.12);
     }
@@ -4765,7 +4766,7 @@
       --shop-ink: #2b241c;
       background: var(--shop-cream);
       background-image: none;
-      padding-bottom: 5.5rem;
+      padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
     }
 
     .shop-app .logo-mark {
@@ -5819,7 +5820,7 @@
     .shop-tabbar button.is-active { color: var(--shop-brown); }
 
     [data-theme="dark"] .shop-app { background: #14100c; }
-    [data-theme="dark"] .shop-app header { background: rgba(20,16,12,0.92); }
+    [data-theme="dark"] .shop-app header { background: #14100c; }
     [data-theme="dark"] .shop-search__field { background: #1f1914; border-color: rgba(216,192,160,0.2); }
     [data-theme="dark"] .shop-search input { color: #f6ede8; }
     [data-theme="dark"] .shop-app .main-nav button { background: #1f1914; color: #f0d9a0; }
