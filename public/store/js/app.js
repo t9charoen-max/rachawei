@@ -7201,6 +7201,8 @@
       if (!bar) return;
       bar.classList.toggle('is-collapsed', collapsed);
       if (toggle) toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      const chev = document.getElementById('promoBarChev');
+      if (chev) chev.textContent = collapsed ? '▸' : '▾';
       if (typeof syncStickyNavOffset === 'function') syncStickyNavOffset();
     }
 

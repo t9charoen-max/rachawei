@@ -57,6 +57,7 @@
   <div class="promo-bar is-collapsed" id="promoBar" hidden role="region" aria-label="โปรโมชั่น">
     <button type="button" class="promo-bar__toggle" id="promoBarToggle" aria-expanded="false" aria-controls="promoBarShop">
       <span class="promo-bar__text" id="promoBarText">🎁 สั่งครบ 1,500 บาท ลดทันที 100 บาท</span>
+      <span class="promo-bar__chev" id="promoBarChev" aria-hidden="true">▸</span>
     </button>
     <a href="#products" class="promo-bar__link" id="promoBarShop">เลือกสินค้า</a>
     <button type="button" class="promo-bar__close" id="promoBarClose" aria-label="ปิดโปร">×</button>
@@ -87,8 +88,8 @@
     <span class="shop-search__label">ค้นหาสินค้า</span>
     <div class="shop-search__field">
       <label class="visually-hidden" for="productSearch">ค้นหาสินค้า</label>
-      <input id="productSearch" type="search" placeholder="ค้นหาสินค้า เช่น ตะกร้า, กระเป๋า..." autocomplete="off" />
-      <button type="submit" class="shop-search__btn">🔍 ค้นหา</button>
+      <input id="productSearch" type="search" placeholder="ค้นหา เช่น ตะกร้า" autocomplete="off" />
+      <button type="submit" class="shop-search__btn" aria-label="ค้นหา"><span class="shop-search__btn-icon" aria-hidden="true">🔍</span><span class="shop-search__btn-label">ค้นหา</span></button>
     </div>
     <label class="shop-sort" for="productSort">
       <span class="visually-hidden">เรียงสินค้า</span>
@@ -624,7 +625,6 @@
 
   <a class="shop-line" id="shopLineBtn" href="https://line.me/ti/p/~0814707089" target="_blank" rel="noopener" aria-label="LINE แชทสอบถาม">
     <span class="shop-line__mark" aria-hidden="true">LINE</span>
-    <span class="shop-line__label">แชทสอบถาม</span>
   </a>
 
   <nav class="shop-tabbar" id="shopTabbar" aria-label="เมนูหลัก">
