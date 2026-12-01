@@ -68,7 +68,7 @@ const browser = await puppeteer.launch({
 
 try {
   const html = fs.readFileSync(path.join(ROOT, 'public/store/index.html'), 'utf8');
-  ok('nav is หน้าแรก not เปิดตัว', /id="storeBackHome"[^>]*>← หน้าแรก</.test(html) && !/>← เปิดตัว</.test(html));
+  ok('no back link to the old home', !/storeBackHome|← หน้าแรก|← เปิดตัว/.test(html));
   ok('pdLineOrder button in HTML', /id="pdLineOrder"/.test(html) && /สั่งซื้อทาง LINE/.test(html));
   ok('pdBundle slot in HTML', /id="pdBundle"/.test(html));
   ok('cartShippingNote dynamic id', /id="cartShippingNote"/.test(html));
@@ -97,10 +97,10 @@ try {
   );
   await new Promise((r) => setTimeout(r, 400));
 
-  const backLabel = await page.$eval('#storeBackHome', (el) => el.textContent.trim());
-  ok('header back label หน้าแรก', backLabel.includes('หน้าแรก') && !backLabel.includes('เปิดตัว'), backLabel);
+  const backGone = await page.evaluate(() => !document.getElementById('storeBackHome') && !document.body.innerText.includes('← หน้าแรก'));
+  ok('header has no back-to-home link', backGone);
 
-  await page.click('#storeBackHome');
+  await page.click('#storeLogoHome');
   await new Promise((r) => setTimeout(r, 200));
   const onHome = await page.evaluate(() => {
     const home = document.getElementById('home');

@@ -874,7 +874,14 @@
       if (cfg.text) return cfg.text;
       const min = Number(SHOP_CONFIG.promoMin) || 0;
       const disc = Number(SHOP_CONFIG.promoDiscount) || 0;
+      if (min === 1500 && disc === 100) return '';
+      if (min <= 0 || disc <= 0) return '';
       return `${cfg.emoji} สั่งครบ ${Number(min).toLocaleString('th-TH')} บาท ลดทันที ${Number(disc).toLocaleString('th-TH')} บาท`;
+    }
+
+    function isRetiredSpendPromoMessage(text) {
+      const s = String(text || '').replace(/[\s,]/g, '');
+      return /สั่งครบ/.test(s) && /1500/.test(s) && /ลด/.test(s) && /100/.test(s);
     }
 
     function navigatePromoCta(href) {
@@ -7141,7 +7148,8 @@
     function showPromo() {
       if (!promoBar) return;
       const pb = getPromoBarConfig();
-      if (!pb.enabled) {
+      const message = buildPromoBarText(pb);
+      if (!pb.enabled || !message || isRetiredSpendPromoMessage(message)) {
         promoBar.hidden = true;
         if (typeof syncStickyNavOffset === 'function') syncStickyNavOffset();
         return;
@@ -7177,7 +7185,8 @@
         bar.style.color = '';
         if (linkEl) linkEl.style.color = '';
       }
-      if (!pb.enabled) {
+      const message = buildPromoBarText(pb);
+      if (!pb.enabled || !message || isRetiredSpendPromoMessage(message)) {
         bar.hidden = true;
       } else if (!isPromoDismissed()) {
         showPromo();
