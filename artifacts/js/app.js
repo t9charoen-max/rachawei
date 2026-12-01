@@ -7169,9 +7169,18 @@
     function syncStickyNavOffset() {
       const header = document.querySelector('header');
       if (!header) return;
-      const h = Math.ceil(header.getBoundingClientRect().height);
-      if (h > 0) {
-        document.documentElement.style.setProperty('--shop-sticky-top', `${h}px`);
+      const headerH = header.getBoundingClientRect().height;
+      const bar = document.getElementById('promoBar');
+      let promoH = 0;
+      if (bar && !bar.hidden) {
+        const measured = bar.getBoundingClientRect().height;
+        if (measured > 0) promoH = measured;
+      }
+      const root = document.documentElement;
+      root.style.setProperty('--shop-promo-height', `${promoH}px`);
+      const stickyTop = headerH + promoH;
+      if (stickyTop > 0) {
+        root.style.setProperty('--shop-sticky-top', `${stickyTop}px`);
       }
     }
 
@@ -7198,8 +7207,10 @@
     window.addEventListener('resize', syncStickyNavOffset);
     window.addEventListener('orientationchange', () => setTimeout(syncStickyNavOffset, 120));
     if (typeof ResizeObserver !== 'undefined') {
+      const stickyObserver = new ResizeObserver(syncStickyNavOffset);
       const headerEl = document.querySelector('header');
-      if (headerEl) new ResizeObserver(syncStickyNavOffset).observe(headerEl);
+      if (headerEl) stickyObserver.observe(headerEl);
+      if (promoBar) stickyObserver.observe(promoBar);
     }
     document.querySelectorAll('a[href="#products"]').forEach(a => {
       // promoBarShop has its own CTA handler (destination configurable from Admin)
