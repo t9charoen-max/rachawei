@@ -54,8 +54,10 @@
   </div>
 
   <!-- Promo strip (thin bar — not a modal) -->
-  <div class="promo-bar" id="promoBar" hidden role="region" aria-label="โปรโมชั่น">
-    <p class="promo-bar__text" id="promoBarText">🎁 สั่งครบ 1,500 บาท ลดทันที 100 บาท</p>
+  <div class="promo-bar is-collapsed" id="promoBar" hidden role="region" aria-label="โปรโมชั่น">
+    <button type="button" class="promo-bar__toggle" id="promoBarToggle" aria-expanded="false" aria-controls="promoBarShop">
+      <span class="promo-bar__text" id="promoBarText">🎁 สั่งครบ 1,500 บาท ลดทันที 100 บาท</span>
+    </button>
     <a href="#products" class="promo-bar__link" id="promoBarShop">เลือกสินค้า</a>
     <button type="button" class="promo-bar__close" id="promoBarClose" aria-label="ปิดโปร">×</button>
   </div>
@@ -91,7 +93,7 @@
     <label class="shop-sort" for="productSort">
       <span class="visually-hidden">เรียงสินค้า</span>
       <select id="productSort" aria-label="เรียงสินค้า">
-        <option value="default">เรียง: แนะนำ</option>
+        <option value="default">เรียง: ขายดีก่อน</option>
         <option value="price-asc">ราคา: ต่ำ → สูง</option>
         <option value="price-desc">ราคา: สูง → ต่ำ</option>
         <option value="name">ชื่อ A–Z</option>
@@ -119,56 +121,52 @@
         <h1>งานหวายแท้ จากใจช่างสุรินทร์</h1>
         <p class="hero-desc">สวย ทน ใช้งานได้จริง ส่งตรงจากผู้ผลิต</p>
         <div class="hero-cta">
-          <a href="#products" class="btn btn-primary">ช้อปเลย →</a>
+          <a href="#products" class="btn btn-primary">เลือกสินค้า →</a>
         </div>
         <div class="hero-dots" id="heroDots" role="tablist" aria-label="ภาพโปรโมชัน"></div>
       </div>
     </div>
   </section>
 
-  <nav class="shop-quick" aria-label="ทางลัดหมวดสินค้า">
-    <button type="button" class="shop-quick__item is-active" data-filter="all">
-      <span class="shop-quick__icon" aria-hidden="true">🧺</span>
-      <span>ทั้งหมด</span>
-    </button>
-    <button type="button" class="shop-quick__item" data-filter="new">
-      <span class="shop-quick__icon" aria-hidden="true">✨</span>
-      <span>สินค้าใหม่</span>
-    </button>
-    <button type="button" class="shop-quick__item" data-filter="best">
-      <span class="shop-quick__icon" aria-hidden="true">⭐</span>
-      <span>ขายดี</span>
-    </button>
-    <button type="button" class="shop-quick__item" data-filter="promo">
-      <span class="shop-quick__icon" aria-hidden="true">🎁</span>
-      <span>โปรโมชัน</span>
-    </button>
-    <button type="button" class="shop-quick__item" data-filter="gift">
-      <span class="shop-quick__icon" aria-hidden="true">🌿</span>
-      <span>ของขวัญ</span>
-    </button>
-  </nav>
-
-  <div class="shop-trust" role="note">
-    <span>ของแท้ 100% จากช่างพื้นบ้าน</span>
-    <span>จัดส่งไวทั่วไทย</span>
-    <span>แพ็กอย่างดี</span>
-  </div>
-
-  <section class="shop-block" id="popularCats" aria-labelledby="popularCatsTitle">
-    <div class="shop-block__head">
-      <h2 id="popularCatsTitle">หมวดยอดนิยม</h2>
-      <a href="#products" class="shop-block__more">ดูทั้งหมด →</a>
-    </div>
-    <div class="shop-cats" id="popularCatGrid"></div>
-  </section>
-
   <section id="products" class="shop-block products-section">
     <div class="shop-block__head">
-      <h2>สินค้าแนะนำสำหรับคุณ</h2>
+      <div class="shop-block__titles">
+        <h2>สินค้าแนะนำสำหรับคุณ</h2>
+        <p class="shop-buy-note">สานมือบ้านบุทม · ส่งทั่วไทย · ใส่ตะกร้าแล้วสั่งซื้อ</p>
+      </div>
       <button type="button" class="shop-block__more" id="viewAllProducts">ดูทั้งหมด →</button>
     </div>
+
+    <nav class="shop-quick" aria-label="ทางลัดหมวดสินค้า">
+      <button type="button" class="shop-quick__item is-active" data-filter="all">
+        <span class="shop-quick__icon" aria-hidden="true">🧺</span>
+        <span>ทั้งหมด</span>
+      </button>
+      <button type="button" class="shop-quick__item" data-filter="new">
+        <span class="shop-quick__icon" aria-hidden="true">✨</span>
+        <span>สินค้าใหม่</span>
+      </button>
+      <button type="button" class="shop-quick__item" data-filter="best">
+        <span class="shop-quick__icon" aria-hidden="true">⭐</span>
+        <span>ขายดี</span>
+      </button>
+      <button type="button" class="shop-quick__item" data-filter="promo">
+        <span class="shop-quick__icon" aria-hidden="true">🎁</span>
+        <span>โปรโมชัน</span>
+      </button>
+      <button type="button" class="shop-quick__item" data-filter="gift">
+        <span class="shop-quick__icon" aria-hidden="true">🌿</span>
+        <span>ของขวัญ</span>
+      </button>
+    </nav>
+
     <div class="product-grid shop-grid" id="productGrid"></div>
+
+    <div class="shop-trust" role="note">
+      <span>สานมือ 100% บ้านบุทม</span>
+      <span>จัดส่งทั่วไทย</span>
+      <span>สั่งในตะกร้าหรือ LINE</span>
+    </div>
 
     <section class="shop-videos-block" id="shopVideosBlock" hidden>
       <div class="shop-block__head shop-videos-block__head">
@@ -177,6 +175,14 @@
       </div>
       <div class="shop-videos-track" id="shopVideosTrack" aria-label="วิดีโอแนะนำสินค้า"></div>
     </section>
+  </section>
+
+  <section class="shop-block" id="popularCats" aria-labelledby="popularCatsTitle">
+    <div class="shop-block__head">
+      <h2 id="popularCatsTitle">หมวดยอดนิยม</h2>
+      <a href="#products" class="shop-block__more">ดูทั้งหมด →</a>
+    </div>
+    <div class="shop-cats" id="popularCatGrid"></div>
   </section>
 
   </div><!-- /page-home -->
@@ -616,8 +622,9 @@
     <button type="button" class="admin-link" id="adminOpenBtn" hidden aria-hidden="true">🔐 เมนูหลังร้าน</button>
   </footer>
 
-  <a class="shop-line" id="shopLineBtn" href="https://line.me/ti/p/~0814707089" target="_blank" rel="noopener">
-    LINE แชทสอบถาม
+  <a class="shop-line" id="shopLineBtn" href="https://line.me/ti/p/~0814707089" target="_blank" rel="noopener" aria-label="LINE แชทสอบถาม">
+    <span class="shop-line__mark" aria-hidden="true">LINE</span>
+    <span class="shop-line__label">แชทสอบถาม</span>
   </a>
 
   <nav class="shop-tabbar" id="shopTabbar" aria-label="เมนูหลัก">
@@ -870,11 +877,11 @@
           <div class="pd-bundle" id="pdBundle" hidden></div>
           <div class="pd-meta" id="pdMeta"></div>
           <div class="pd-desc" id="pdDesc"></div>
-          <div class="pd-actions">
-            <button class="btn btn-primary" id="pdAddCart" style="justify-content:center;">🛒 เพิ่มลงตะกร้า</button>
-            <a class="btn btn-outline pd-line-order" id="pdLineOrder" href="#" target="_blank" rel="noopener" hidden style="justify-content:center;">💬 สั่งซื้อทาง LINE</a>
-            <button class="btn btn-outline" id="pdCloseBtn" style="justify-content:center;">ปิด</button>
-          </div>
+        </div>
+        <div class="pd-actions">
+          <button class="btn btn-primary" id="pdAddCart" style="justify-content:center;">🛒 ใส่ตะกร้า</button>
+          <a class="btn btn-outline pd-line-order" id="pdLineOrder" href="#" target="_blank" rel="noopener" hidden style="justify-content:center;">💬 สั่งซื้อทาง LINE</a>
+          <button class="btn btn-outline" id="pdCloseBtn" style="justify-content:center;">ปิด</button>
         </div>
       </div>
     </div>

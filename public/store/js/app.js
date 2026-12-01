@@ -329,6 +329,10 @@
         heightCm: item.heightCm != null ? Number(item.heightCm) : null,
         emoji: item.emoji || (item.category === 'เก้าอี้' ? '🪑' : '🧺'),
         badge,
+        featured: Boolean(item.featured) || Boolean(item.special),
+        sortOrder: item.sortOrder != null
+          ? Number(item.sortOrder)
+          : (item.sort_order != null ? Number(item.sort_order) : id),
         images,
         image: images[0] || '',
         ...(() => {
@@ -528,6 +532,11 @@
         } else {
           products = mergeCatalogWithSaved(baseProducts, savedProducts);
         }
+
+        // Paint the grid before later IndexedDB/Supabase awaits so the first
+        // purchasable products are on screen, and so a fast poll cannot observe
+        // products without cards.
+        if (document.getElementById('productGrid')) renderProducts();
 
         if (!usedSupabaseCatalog && needsCatalogResync) {
           sanitizeCartForProducts();
@@ -1137,17 +1146,33 @@
       }
     }
 
+    function availabilityRank(p) {
+      return isProductAvailable(p) ? 0 : 1;
+    }
+
+    function merchRank(p) {
+      if (p.badge === 'ยอดนิยม') return 0;
+      if (p.featured || p.badge === 'พิเศษ') return 1;
+      if (p.badge === 'ใหม่') return 2;
+      return 3;
+    }
+
     function sortCatalogProducts(list) {
       const arr = list.slice();
+      const byStock = (a, b) => availabilityRank(a) - availabilityRank(b);
       switch (catalogSort) {
         case 'price-asc':
-          return arr.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+          return arr.sort((a, b) => byStock(a, b) || (Number(a.price) || 0) - (Number(b.price) || 0));
         case 'price-desc':
-          return arr.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+          return arr.sort((a, b) => byStock(a, b) || (Number(b.price) || 0) - (Number(a.price) || 0));
         case 'name':
-          return arr.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'th'));
+          return arr.sort((a, b) => byStock(a, b) || String(a.name || '').localeCompare(String(b.name || ''), 'th'));
         default:
           return arr.sort((a, b) => {
+            const stock = byStock(a, b);
+            if (stock) return stock;
+            const merch = merchRank(a) - merchRank(b);
+            if (merch) return merch;
             const sa = a.sortOrder != null ? Number(a.sortOrder) : Number(a.id) || 0;
             const sb = b.sortOrder != null ? Number(b.sortOrder) : Number(b.id) || 0;
             return sa - sb || (Number(a.id) || 0) - (Number(b.id) || 0);
@@ -1176,7 +1201,7 @@
         const stock = getStockLabel(p);
         const available = isProductAvailable(p);
         return `
-        <article class="product-card product-card--buy stagger" data-cat="${p.cat}" data-pid="${p.id}" style="animation-delay:${delay}s">
+        <article class="product-card product-card--buy stagger${available ? '' : ' is-oos'}" data-cat="${p.cat}" data-pid="${p.id}" style="animation-delay:${delay}s">
           <div class="product-image">
             ${badgeLabel ? `<span class="product-badge">${badgeLabel}</span>` : ''}
             <button type="button" class="shop-wish" aria-label="ถูกใจ" onclick="event.stopPropagation();toggleWish(${p.id})">${wish}</button>
@@ -1184,7 +1209,7 @@
             <span class="emoji" style="${cardMedia.emojiShow}">${p.emoji || '🧺'}</span>
           </div>
           <div class="product-body">
-            <h3 class="product-title">${p.name}</h3>
+            <h3 class="product-title"><button type="button" class="product-title__open" onclick="navigateToProduct(${p.id})">${p.name}</button></h3>
             <div class="product-card-buyrow">
               <div class="product-price">${formatPrice(p.price)}</div>
               <div class="product-stock product-stock--${stock.className}">${stock.text}</div>
@@ -1223,7 +1248,14 @@
         e.preventDefault();
         e.stopPropagation();
         gallery._swiped = false;
+        return;
       }
+      if (e.target.closest('.btn-add-full, .shop-wish, .product-detail-link, .product-title__open, .product-card-gallery__dot')) return;
+      const image = e.target.closest('.product-image');
+      if (!image) return;
+      const card = image.closest('.product-card[data-pid]');
+      const id = Number(card?.dataset.pid);
+      if (id) navigateToProduct(id);
     }, true);
 
     // ========== SHOP VIDEOS (ราชาหวาย VIDEO) ==========
@@ -1536,6 +1568,13 @@
           lineBtn.removeAttribute('href');
           lineBtn.hidden = true;
         }
+      }
+
+      const addBtn = document.getElementById('pdAddCart');
+      if (addBtn) {
+        const available = isProductAvailable(p);
+        addBtn.disabled = !available;
+        addBtn.textContent = available ? '🛒 ใส่ตะกร้า' : 'หมดชั่วคราว';
       }
 
       renderPdGallery();
@@ -7156,6 +7195,21 @@
     }
     window.schedulePromoAfterInstall = schedulePromoAfterInstall;
 
+    function setPromoCollapsed(collapsed) {
+      const bar = document.getElementById('promoBar');
+      const toggle = document.getElementById('promoBarToggle');
+      if (!bar) return;
+      bar.classList.toggle('is-collapsed', collapsed);
+      if (toggle) toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (typeof syncStickyNavOffset === 'function') syncStickyNavOffset();
+    }
+
+    document.getElementById('promoBarToggle')?.addEventListener('click', () => {
+      const bar = document.getElementById('promoBar');
+      if (!bar) return;
+      setPromoCollapsed(!bar.classList.contains('is-collapsed'));
+    });
+
     document.getElementById('promoBarClose')?.addEventListener('click', () => dismissPromo(true));
     document.getElementById('promoBarShop')?.addEventListener('click', (e) => {
       e.preventDefault();
@@ -7169,9 +7223,12 @@
     function syncStickyNavOffset() {
       const header = document.querySelector('header');
       if (!header) return;
-      const h = Math.ceil(header.getBoundingClientRect().height);
-      if (h > 0) {
-        document.documentElement.style.setProperty('--shop-sticky-top', `${h}px`);
+      const promo = document.getElementById('promoBar');
+      const promoH = promo && !promo.hidden ? Math.ceil(promo.getBoundingClientRect().height) : 0;
+      const headerH = Math.ceil(header.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--promo-sticky-h', `${promoH}px`);
+      if (headerH > 0) {
+        document.documentElement.style.setProperty('--shop-sticky-top', `${promoH + headerH}px`);
       }
     }
 
@@ -7199,7 +7256,10 @@
     window.addEventListener('orientationchange', () => setTimeout(syncStickyNavOffset, 120));
     if (typeof ResizeObserver !== 'undefined') {
       const headerEl = document.querySelector('header');
-      if (headerEl) new ResizeObserver(syncStickyNavOffset).observe(headerEl);
+      const promoEl = document.getElementById('promoBar');
+      const stickyObserver = new ResizeObserver(syncStickyNavOffset);
+      if (headerEl) stickyObserver.observe(headerEl);
+      if (promoEl) stickyObserver.observe(promoEl);
     }
     document.querySelectorAll('a[href="#products"]').forEach(a => {
       // promoBarShop has its own CTA handler (destination configurable from Admin)
