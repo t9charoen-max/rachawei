@@ -261,23 +261,39 @@ try {
   });
   ok('CTA href uses in-store route', ctaNav.href === '#contact' && ctaNav.label === 'ติดต่อร้าน', JSON.stringify(ctaNav));
 
-  // Checkout discount uses same promoMin/promoDiscount
+  // The 1,500/100 spend offer no longer changes checkout totals.
   const checkout = await page.evaluate(() => {
     SHOP_CONFIG.promoMin = 1500;
     SHOP_CONFIG.promoDiscount = 100;
-    // seed cart over threshold
     const sample = (products || [])[0];
     if (!sample) return { ok: false, reason: 'no products' };
     cart.length = 0;
-    cart.push({ id: sample.id, qty: Math.ceil(1600 / Math.max(1, sample.price)) });
+    const qty = Math.ceil(1750 / Math.max(1, sample.price));
+    cart.push({ id: sample.id, qty });
+    renderCart();
+    const subtotal = getCartSubtotal();
     const disc = getPromoDiscount();
-    SHOP_CONFIG.promoMin = 5000;
-    const disc2 = getPromoDiscount();
-    return { ok: true, disc, disc2, subtotal: getCartSubtotal() };
+    const payload = buildOrderPayload();
+    const breakdown = document.getElementById('cartBreakdown')?.textContent || '';
+    const goodsBeforeShip = getCartTotal() - getShippingFee();
+    return {
+      ok: true,
+      disc,
+      subtotal,
+      goodsBeforeShip,
+      payloadPromo: payload.promoDiscount,
+      payloadTotal: payload.total,
+      hasLine: /ส่วนลดโปรโมชั่น/.test(breakdown),
+    };
   });
   ok(
-    'checkout discount matches configured promo amounts',
-    checkout.ok && checkout.disc === 100 && checkout.disc2 === 0,
+    'checkout no longer applies the 1500/100 discount',
+    checkout.ok
+      && checkout.disc === 0
+      && checkout.subtotal >= 1750
+      && checkout.goodsBeforeShip === checkout.subtotal
+      && checkout.payloadPromo === 0
+      && checkout.hasLine === false,
     JSON.stringify(checkout),
   );
 

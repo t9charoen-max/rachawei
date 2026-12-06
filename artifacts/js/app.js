@@ -828,10 +828,10 @@
     }
 
     function getPromoDiscount() {
-      const min = Number(SHOP_CONFIG.promoMin) || 0;
-      const discount = Number(SHOP_CONFIG.promoDiscount) || 0;
-      if (min <= 0 || discount <= 0) return 0;
-      return getCartSubtotal() >= min ? discount : 0;
+      // The 1,500-baht / 100-baht offer is no longer taken off the cart,
+      // checkout, LINE summary, or the order sent to the shop.
+      // Stored promo_min / promo_discount settings are left unchanged.
+      return 0;
     }
 
     const PROMO_CTA_TARGETS = [
