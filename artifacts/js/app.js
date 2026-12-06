@@ -7235,11 +7235,18 @@
       const header = document.querySelector('header');
       if (!header) return;
       const promo = document.getElementById('promoBar');
-      const promoH = promo && !promo.hidden ? Math.ceil(promo.getBoundingClientRect().height) : 0;
+      let promoH = 0;
+      if (promo && !promo.hidden) {
+        const measured = promo.getBoundingClientRect().height;
+        if (measured > 0) promoH = Math.ceil(measured);
+      }
       const headerH = Math.ceil(header.getBoundingClientRect().height);
-      document.documentElement.style.setProperty('--promo-sticky-h', `${promoH}px`);
-      if (headerH > 0) {
-        document.documentElement.style.setProperty('--shop-sticky-top', `${promoH + headerH}px`);
+      const root = document.documentElement;
+      root.style.setProperty('--shop-promo-height', `${promoH}px`);
+      root.style.setProperty('--promo-sticky-h', `${promoH}px`);
+      const stickyTop = headerH + promoH;
+      if (stickyTop > 0) {
+        root.style.setProperty('--shop-sticky-top', `${stickyTop}px`);
       }
     }
 
@@ -7266,9 +7273,9 @@
     window.addEventListener('resize', syncStickyNavOffset);
     window.addEventListener('orientationchange', () => setTimeout(syncStickyNavOffset, 120));
     if (typeof ResizeObserver !== 'undefined') {
+      const stickyObserver = new ResizeObserver(syncStickyNavOffset);
       const headerEl = document.querySelector('header');
       const promoEl = document.getElementById('promoBar');
-      const stickyObserver = new ResizeObserver(syncStickyNavOffset);
       if (headerEl) stickyObserver.observe(headerEl);
       if (promoEl) stickyObserver.observe(promoEl);
     }
