@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>แอดมินราชาหวาย</title>
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+</head>
+<body>
+  <div id="loginView" class="wrap">
+    <form id="loginForm" class="card">
+      <h1>แอดมินราชาหวาย</h1>
+      <p class="muted">เข้าสู่ระบบด้วยอีเมลเจ้าของร้าน</p>
+      <label for="email">อีเมล</label>
+      <input id="email" name="email" type="email" autocomplete="username" required />
+      <label for="password">รหัสผ่าน</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+      <button type="submit" class="btn primary" id="loginBtn">เข้าสู่ระบบ</button>
+      <p id="loginError" class="error" role="alert"></p>
+      <p class="muted"><a href="/store/">กลับหน้าร้าน</a></p>
+    </form>
+  </div>
+
+  <div id="appView" class="app" hidden>
+    <header class="top">
+      <div>
+        <strong>ราชาหวาย</strong>
+        <span class="muted" id="shopRate"></span>
+      </div>
+      <nav>
+        <a href="/admin" data-nav="orders">ออเดอร์</a>
+        <a href="/admin/data-hub" data-nav="hub">ศูนย์ข้อมูล</a>
+        <a href="/store/#admin">แผงเดิม</a>
+      </nav>
+      <button type="button" class="btn ghost" id="logoutBtn">ออกจากระบบ</button>
+    </header>
+    <p id="banner" class="banner" hidden></p>
+    <p id="statusLine" class="status" role="status"></p>
+
+    <main id="ordersView" class="wrap">
+      <h1>ออเดอร์</h1>
+      <form id="filterForm" class="filters">
+        <label>จากวันที่ <input type="date" id="dateFrom" /></label>
+        <label>ถึงวันที่ <input type="date" id="dateTo" /></label>
+        <label>สถานะ
+          <select id="statusFilter">
+            <option value="all">ทุกสถานะ</option>
+          </select>
+        </label>
+        <button type="submit" class="btn">กรอง</button>
+        <button type="button" class="btn ghost" id="reloadBtn">รีเฟรช</button>
+      </form>
+      <div class="scroll">
+        <table class="grid" id="orderTable">
+          <thead>
+            <tr>
+              <th>เลขออเดอร์</th>
+              <th>วันที่</th>
+              <th>ลูกค้า</th>
+              <th>ชิ้น</th>
+              <th>ยอด</th>
+              <th>สถานะ</th>
+              <th>เลขพัสดุ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="orderBody"></tbody>
+        </table>
+      </div>
+      <p id="orderEmpty" class="muted" hidden>ไม่พบออเดอร์ในช่วงนี้</p>
+    </main>
+
+    <main id="hubView" class="wrap" hidden>
+      <h1>ศูนย์ข้อมูล</h1>
+      <section class="card">
+        <h2>ส่งออก</h2>
+        <p class="muted">ไฟล์ CSV เป็น UTF-8 พร้อม BOM ค่าส่งในไฟล์ขายแยกบรรทัด ส่วนลดตามกติกาปัจจุบันเป็น 0</p>
+        <div class="row">
+          <button type="button" class="btn" id="exportProducts">products_stock.csv</button>
+          <button type="button" class="btn" id="exportOrders">orders_shipping.csv</button>
+          <button type="button" class="btn" id="exportFlow">flowaccount_sales.csv</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>นำเข้า</h2>
+        <div class="tabs" role="tablist">
+          <button type="button" class="btn tab on" data-mode="products">สต็อกสินค้า</button>
+          <button type="button" class="btn tab" data-mode="tracking">เลขพัสดุและสถานะ</button>
+          <button type="button" class="btn tab" data-mode="chat">ออเดอร์จากแชท</button>
+        </div>
+        <p id="modeHelp" class="muted"></p>
+        <label for="csvText">วาง CSV หรืออัปโหลดไฟล์</label>
+        <textarea id="csvText" rows="8" spellcheck="false"></textarea>
+        <button type="button" class="btn" id="pickCsv">เลือกไฟล์ CSV</button>
+        <input id="csvFile" type="file" accept=".csv,text/csv" hidden />
+        <div class="row">
+          <button type="button" class="btn" id="dryRunBtn">ตรวจก่อนบันทึก</button>
+          <button type="button" class="btn primary" id="confirmBtn" disabled>ยืนยันบันทึก</button>
+          <button type="button" class="btn ghost" id="copyPromptBtn">คัดลอกพรอมต์ AI</button>
+        </div>
+        <div id="importReport" class="report"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="slipModal" class="modal" hidden>
+    <div class="modal-card">
+      <button type="button" class="btn ghost" id="slipClose">ปิด</button>
+      <p id="slipCaption"></p>
+      <img id="slipImg" alt="สลิปการชำระเงิน" />
+    </div>
+  </div>
+  <div id="printSheet" class="print-sheet"></div>
+  <script src="/admin/js/supabase.umd.js"></script>
+  <script src="/admin/js/supabase-env.js"></script>
+  <script src="/admin/js/admin.js"></script>
+</body>
+</html>
