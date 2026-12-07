@@ -101,8 +101,19 @@
     return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
   }
 
+  let toastTimer = 0;
+
   function setStatus(text) {
     $('statusLine').textContent = text || '';
+  }
+
+  function toast(message, bad) {
+    const el = $('toast');
+    el.textContent = message || '';
+    el.classList.toggle('bad', Boolean(bad));
+    el.hidden = !message;
+    window.clearTimeout(toastTimer);
+    if (message) toastTimer = window.setTimeout(() => { el.hidden = true; }, 2800);
   }
 
   function statusLabel(index) {
@@ -423,6 +434,8 @@
         <td data-label="เลขพัสดุ"><input data-track-for="${esc(order.id)}" value="${esc(order.tracking)}" aria-label="เลขพัสดุ ${esc(order.id)}" /></td>
         <td class="actions" data-label="จัดการ">
           <button type="button" class="btn primary" data-act="save" data-id="${esc(order.id)}">บันทึก</button>
+          <button type="button" class="btn" data-act="edit" data-id="${esc(order.id)}">แก้ไข</button>
+          ${order.status === 5 ? `<button type="button" class="btn" data-act="delete" data-id="${esc(order.id)}">ลบ</button>` : ''}
           <button type="button" class="btn" data-act="slip" data-id="${esc(order.id)}" ${order.hasSlip ? '' : 'disabled'}>ดูสลิป</button>
           <button type="button" class="btn" data-act="label" data-id="${esc(order.id)}">ใบปะหน้าพัสดุ</button>
           <button type="button" class="btn" data-act="receipt" data-id="${esc(order.id)}">ใบเสร็จรับเงิน</button>
@@ -486,9 +499,26 @@
 
   function mapRpcError(message) {
     const raw = String(message || '');
+    if (/กรุณายกเลิกออเดอร์เพื่อคืนสต็อกก่อนลบ/.test(raw)) return 'กรุณายกเลิกออเดอร์เพื่อคืนสต็อกก่อนลบ';
+    if (/admin_update_order|admin_delete_order/i.test(raw) && /could not find the function|schema cache|PGRST202/i.test(raw)) {
+      return 'ยังไม่ได้รัน SQL 016 บนฐานข้อมูล';
+    }
     if (/could not find the function|schema cache|PGRST202/i.test(raw)) return 'ยังไม่ได้รัน SQL 015 บนฐานข้อมูล';
     if (/forbidden/i.test(raw)) return 'ไม่มีสิทธิ์แอดมิน';
     return raw || 'ทำรายการไม่สำเร็จ';
+  }
+
+  async function updateOrder(id, fields) {
+    const { error } = await sb.rpc('admin_update_order', {
+      p_order_id: id,
+      p_customer_name: fields.name,
+      p_phone: fields.phone,
+      p_address: fields.address,
+      p_note: fields.note,
+      p_tracking_no: fields.tracking,
+      p_status: fields.status,
+    });
+    if (error) throw new Error(mapRpcError(error.message));
   }
 
   async function saveOrder(id) {
@@ -498,32 +528,77 @@
     const status = Number(document.querySelector(`[data-status-for="${CSS.escape(id)}"]`).value);
     const tracking = document.querySelector(`[data-track-for="${CSS.escape(id)}"]`).value.trim();
     if (status === order.status && tracking === order.tracking) {
-      setStatus('ไม่มีอะไรเปลี่ยน');
+      toast('ไม่มีอะไรเปลี่ยน');
       return;
     }
     if (status === 5 && order.status !== 5 && !window.confirm(`ยกเลิกออเดอร์ ${id} และคืนสต็อก?`)) return;
     busy = true;
     try {
-      if (status !== order.status) {
-        const history = order.history.concat([{ index: status, at: Date.now() }]);
-        const { error } = await sb.rpc('store_admin_set_order_status', {
-          p_order_id: id,
-          p_status_index: status,
-          p_history: history,
-        });
-        if (error) throw new Error(mapRpcError(error.message));
-      }
-      if (tracking !== order.tracking) {
-        const { error } = await sb.rpc('store_admin_set_tracking_no', {
-          p_order_id: id,
-          p_tracking_no: tracking,
-        });
-        if (error) throw new Error(mapRpcError(error.message));
-      }
-      setStatus('บันทึกแล้ว');
+      await updateOrder(id, { status, tracking });
+      toast('บันทึกแล้ว');
       await loadAll();
     } catch (error) {
-      setStatus(error.message);
+      toast(error.message, true);
+    } finally {
+      busy = false;
+    }
+  }
+
+  function openEdit(id) {
+    const order = orders.find((item) => item.id === id);
+    if (!order) return;
+    $('editCode').textContent = order.id;
+    $('editForm').dataset.id = order.id;
+    $('editName').value = order.name;
+    $('editPhone').value = order.phone;
+    $('editAddress').value = order.address;
+    $('editNote').value = order.note;
+    $('editStatus').value = String(order.status);
+    $('editTracking').value = order.tracking;
+    $('editModal').hidden = false;
+  }
+
+  async function saveEdit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const id = $('editForm').dataset.id;
+    const order = orders.find((item) => item.id === id);
+    if (!order) return;
+    const status = Number($('editStatus').value);
+    if (status === 5 && order.status !== 5 && !window.confirm(`ยกเลิกออเดอร์ ${id} และคืนสต็อก?`)) return;
+    busy = true;
+    try {
+      await updateOrder(id, {
+        name: $('editName').value.trim(),
+        phone: $('editPhone').value.trim(),
+        address: $('editAddress').value.trim(),
+        note: $('editNote').value.trim(),
+        tracking: $('editTracking').value.trim(),
+        status,
+      });
+      $('editModal').hidden = true;
+      toast('บันทึกแล้ว');
+      await loadAll();
+    } catch (error) {
+      toast(error.message, true);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function deleteOrder(id) {
+    if (busy) return;
+    const order = orders.find((item) => item.id === id);
+    if (!order || order.status !== 5) return;
+    if (!window.confirm(`ลบออเดอร์ ${id} ?`)) return;
+    busy = true;
+    try {
+      const { error } = await sb.rpc('admin_delete_order', { p_order_id: id });
+      if (error) throw new Error(mapRpcError(error.message));
+      toast('ลบออเดอร์แล้ว');
+      await loadAll();
+    } catch (error) {
+      toast(error.message, true);
     } finally {
       busy = false;
     }
@@ -755,9 +830,19 @@
       const id = button.getAttribute('data-id');
       const act = button.getAttribute('data-act');
       if (act === 'save') saveOrder(id);
+      else if (act === 'edit') openEdit(id);
+      else if (act === 'delete') deleteOrder(id);
       else if (act === 'slip') openSlip(id);
       else if (act === 'label' || act === 'receipt') printOrder(id, act);
     });
+    STATUSES.forEach((item) => {
+      const option = document.createElement('option');
+      option.value = String(item.i);
+      option.textContent = item.label;
+      $('editStatus').appendChild(option);
+    });
+    $('editForm').addEventListener('submit', saveEdit);
+    $('editClose').addEventListener('click', () => { $('editModal').hidden = true; });
     $('slipClose').addEventListener('click', () => {
       $('slipModal').hidden = true;
       $('slipImg').removeAttribute('src');
