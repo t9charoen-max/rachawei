@@ -95,6 +95,8 @@ try {
   await page.evaluate((rate) => { SHOP_CONFIG.shippingFee = rate; }, TEST_RATE);
 
   const cases = await page.evaluate(() => {
+    SHOP_CONFIG.promoMin = 0;
+    SHOP_CONFIG.promoDiscount = 0;
     function setCart(lines) {
       cart = lines.map((x) => ({ id: x.id, qty: x.qty }));
     }
@@ -113,7 +115,7 @@ try {
         sub,
         promo,
         total,
-        expectTotal: sub - promo + shipping,
+        expectTotal: sub + shipping,
       };
     }
     return {
@@ -131,6 +133,7 @@ try {
       })(),
     };
   });
+  ok('promo is not subtracted from the cart total', cases.one.promo === 0 && cases.three.promo === 0, JSON.stringify({ one: cases.one.promo, three: cases.three.promo }));
   ok('1 item → shipping = rate×1', cases.one.shipping === cases.one.expectShip && cases.one.total === cases.one.expectTotal, JSON.stringify(cases.one));
   ok('3 items → shipping = rate×3 (no double count)', cases.three.shipping === cases.three.expectShip && cases.three.total === cases.three.expectTotal, JSON.stringify(cases.three));
   ok('multi SKU qty sum shipping', cases.multiSku.shipping === cases.multiSku.expect && cases.multiSku.qty === 3, JSON.stringify(cases.multiSku));

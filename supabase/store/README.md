@@ -20,6 +20,10 @@
    - ตั้ง `store_shop_settings_public` เป็น `security_invoker=false`
    - ให้ anon อ่านผ่าน view ได้ โดยไม่เปิด base table
 6. **Hardening ขายจริง:** รัน `009_harden_store_create_order.sql` แล้วตามด้วย `010_order_stock_restore_and_admin_ops.sql`
+7. **ค่าส่งต่อชิ้น + โปรปิดจากค่าตั้ง:** รัน `014_per_item_shipping.sql` (ยังไม่ถูก apply บน production จนกว่าจะรันใน SQL Editor)
+   - ไม่ต้องรัน `013` — ถูกแทนที่ด้วย `014`
+   - `shipping_fee` คือเรตต่อชิ้น (ตั้ง 100) คูณจำนวนชิ้น
+   - `promo_min` / `promo_discount` ตั้ง 0 เพื่อปิดส่วนลด โดยคอลัมน์ยังอยู่
    - 009: คำนวณราคา/โปร/ค่าส่งจาก DB + ตัดสต็อก, แนบสลิป, lookup, ปิด anon INSERT
    - 010: คืนสต็อกเมื่อลบ/ยกเลิกออเดอร์, ป้องกันกดสั่งซ้ำ 120 วินาที, RPC ยืนยัน/ปฏิเสธสลิปและเปลี่ยนสถานะแอดมิน
 

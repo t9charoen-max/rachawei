@@ -78,7 +78,7 @@ report('brand ราชาหวายสุรินทร์ present', /รา
 const hasLineOrder = /สั่งซื้อทาง LINE|pdLineOrder|buildLineOrderUrl/.test(bundle);
 const hasPack = /PACK_MARKER_RE|getProductPack/.test(bundle);
 const hasCod = /codFee|getCodFeeAmount/.test(bundle);
-const hasHomeNav = /← หน้าแรก/.test(store.text);
+const hasHomeNav = /← หน้าแรก|storeBackHome/.test(store.text);
 const hasOpenNav = /← เปิดตัว/.test(store.text);
 const hard100Note = /ค่าจัดส่งคิด 100 บาทต่อชิ้น/.test(store.text);
 const noForce100 = !/shippingFee\s*=\s*100/.test(app.text);
@@ -89,8 +89,8 @@ const rateFnNoInvent =
 report('PR feature: LINE order button code', hasLineOrder ? 'PASS' : 'FAIL', hasLineOrder ? 'present' : 'not deployed on this host');
 report('PR feature: pack/set helpers', hasPack ? 'PASS' : 'FAIL', hasPack ? 'present' : 'not deployed on this host');
 report('PR feature: COD fee helpers', hasCod ? 'PASS' : 'FAIL', hasCod ? 'present' : 'not deployed on this host');
-report('Nav ← หน้าแรก (not เปิดตัว)', hasHomeNav && !hasOpenNav ? 'PASS' : 'FAIL',
-  `home=${hasHomeNav} open=${hasOpenNav}`);
+report('No back link to the old home', !hasHomeNav && !hasOpenNav ? 'PASS' : 'FAIL',
+  `back=${hasHomeNav} open=${hasOpenNav}`);
 report('Cart note not hardcoding 100฿/ชิ้น', hard100Note ? 'FAIL' : 'PASS',
   hard100Note ? 'stale copy still claims 100 while DB may differ' : 'ok');
 report('app.js does not assign shippingFee=100 at runtime', noForce100 ? 'PASS' : 'FAIL');
