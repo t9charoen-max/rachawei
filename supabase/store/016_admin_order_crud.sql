@@ -55,6 +55,10 @@ begin
     raise exception 'order_not_found';
   end if;
 
+  if v_order.status_index = 5 and p_status is not null and p_status <> 5 then
+    raise exception 'ออเดอร์ที่ยกเลิกแล้วไม่สามารถเปลี่ยนสถานะได้ กรุณาสร้างออเดอร์ใหม่';
+  end if;
+
   if p_status is null then
     v_status := v_order.status_index;
   else
