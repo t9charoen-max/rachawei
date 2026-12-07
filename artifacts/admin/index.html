@@ -37,6 +37,7 @@
     </header>
     <p id="banner" class="banner" hidden></p>
     <p id="statusLine" class="status" role="status"></p>
+    <p id="toast" class="toast" role="status" hidden></p>
 
     <main id="ordersView" class="wrap">
       <h1>ออเดอร์</h1>
@@ -104,6 +105,27 @@
     </main>
   </div>
 
+  <div id="editModal" class="modal" hidden>
+    <form id="editForm" class="modal-card">
+      <h2>แก้ไขออเดอร์ <span id="editCode"></span></h2>
+      <label for="editName">ชื่อลูกค้า</label>
+      <input id="editName" name="name" required />
+      <label for="editPhone">โทร</label>
+      <input id="editPhone" name="phone" inputmode="tel" />
+      <label for="editAddress">ที่อยู่</label>
+      <textarea id="editAddress" name="address" rows="3"></textarea>
+      <label for="editNote">หมายเหตุ</label>
+      <textarea id="editNote" name="note" rows="2"></textarea>
+      <label for="editStatus">สถานะ</label>
+      <select id="editStatus" name="status"></select>
+      <label for="editTracking">เลขพัสดุ</label>
+      <input id="editTracking" name="tracking" />
+      <div class="row">
+        <button type="submit" class="btn primary" id="editSave">บันทึก</button>
+        <button type="button" class="btn ghost" id="editClose">ปิด</button>
+      </div>
+    </form>
+  </div>
   <div id="slipModal" class="modal" hidden>
     <div class="modal-card">
       <button type="button" class="btn ghost" id="slipClose">ปิด</button>

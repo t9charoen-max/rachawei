@@ -28,8 +28,14 @@ store_admin_bulk_update_orders(jsonb, boolean) by order_code. Status 5 uses set_
 store_admin_import_orders(jsonb, boolean) for LINE/Facebook. Prices come from store_products. Unknown SKU and insufficient stock fail in dry-run and live. No negative stock. Dry-run writes nothing and returns {inserted, updated, errors:[{row, message}]}.
 store_create_order remains 014. store_admin_search_orders remains 011.
 
+## 016 order edit and delete
+Run `supabase/store/016_admin_order_crud.sql` once in the SQL editor after 015. Do not run it from deploy.
+admin_update_order(p_order_id text, p_customer_name text, p_phone text, p_address text, p_note text, p_tracking_no text, p_status integer) — NULL keeps the current value; empty note or tracking clears it. Status 5 calls store_restore_order_stock only when the order was not already cancelled (row locked FOR UPDATE; stock_restocked blocks a second restock). Leaving status 5 raises 'ออเดอร์ที่ยกเลิกแล้วไม่สามารถเปลี่ยนสถานะได้ กรุณาสร้างออเดอร์ใหม่'.
+admin_delete_order(p_order_id text) — deletes items then the order only when status_index is already 5. Otherwise raises 'กรุณายกเลิกออเดอร์เพื่อคืนสต็อกก่อนลบ'. Does not restore stock again.
+/admin row save sends status + tracking only. แก้ไข sends the customer fields too. ลบ shows only for cancelled orders.
+
 ## Routes
-/admin order pipeline (date, status, tracking, slip, print label and receipt).
+/admin order pipeline (date, status, tracking, slip, print label and receipt, edit, delete when cancelled).
 /admin/data-hub CSV export and import. Confirm only after a clean dry-run.
 Legacy /store/#admin is unchanged.
 vercel.json rewrites /admin, /admin/, /admin/data-hub, and /admin/:path* to /admin/index.html. Cache-Control no-store on /admin and /admin/(.*). Store rewrites are unchanged.
