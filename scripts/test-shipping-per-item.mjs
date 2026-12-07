@@ -95,6 +95,8 @@ try {
   await page.evaluate((rate) => { SHOP_CONFIG.shippingFee = rate; }, TEST_RATE);
 
   const cases = await page.evaluate(() => {
+    SHOP_CONFIG.promoMin = 0;
+    SHOP_CONFIG.promoDiscount = 0;
     function setCart(lines) {
       cart = lines.map((x) => ({ id: x.id, qty: x.qty }));
     }

@@ -828,10 +828,10 @@
     }
 
     function getPromoDiscount() {
-      // The 1,500-baht / 100-baht offer is no longer taken off the cart,
-      // checkout, LINE summary, or the order sent to the shop.
-      // Stored promo_min / promo_discount settings are left unchanged.
-      return 0;
+      const min = Number(SHOP_CONFIG.promoMin) || 0;
+      const discount = Number(SHOP_CONFIG.promoDiscount) || 0;
+      if (min <= 0 || discount <= 0) return 0;
+      return getCartSubtotal() >= min ? discount : 0;
     }
 
     const PROMO_CTA_TARGETS = [
@@ -874,14 +874,8 @@
       if (cfg.text) return cfg.text;
       const min = Number(SHOP_CONFIG.promoMin) || 0;
       const disc = Number(SHOP_CONFIG.promoDiscount) || 0;
-      if (min === 1500 && disc === 100) return '';
       if (min <= 0 || disc <= 0) return '';
       return `${cfg.emoji} สั่งครบ ${Number(min).toLocaleString('th-TH')} บาท ลดทันที ${Number(disc).toLocaleString('th-TH')} บาท`;
-    }
-
-    function isRetiredSpendPromoMessage(text) {
-      const s = String(text || '').replace(/[\s,]/g, '');
-      return /สั่งครบ/.test(s) && /1500/.test(s) && /ลด/.test(s) && /100/.test(s);
     }
 
     function navigatePromoCta(href) {
@@ -7149,7 +7143,7 @@
       if (!promoBar) return;
       const pb = getPromoBarConfig();
       const message = buildPromoBarText(pb);
-      if (!pb.enabled || !message || isRetiredSpendPromoMessage(message)) {
+      if (!pb.enabled || !message) {
         promoBar.hidden = true;
         if (typeof syncStickyNavOffset === 'function') syncStickyNavOffset();
         return;
@@ -7186,7 +7180,7 @@
         if (linkEl) linkEl.style.color = '';
       }
       const message = buildPromoBarText(pb);
-      if (!pb.enabled || !message || isRetiredSpendPromoMessage(message)) {
+      if (!pb.enabled || !message) {
         bar.hidden = true;
       } else if (!isPromoDismissed()) {
         showPromo();

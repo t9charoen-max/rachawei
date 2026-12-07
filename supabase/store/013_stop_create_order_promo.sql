@@ -1,4 +1,8 @@
 -- =============================================================================
+-- SUPERSEDED by 014_per_item_shipping.sql — do not apply this file.
+-- 014 still reads promo settings (so they can be turned back on) and charges
+-- shipping_fee once per piece. This 013 draft forced promo to 0 forever.
+--
 -- Rachawei-store — 013 stop applying the spend promo inside store_create_order
 --
 -- NOT APPLIED. Do not run this against production from a deploy hook.

@@ -261,39 +261,46 @@ try {
   });
   ok('CTA href uses in-store route', ctaNav.href === '#contact' && ctaNav.label === 'ติดต่อร้าน', JSON.stringify(ctaNav));
 
-  // The 1,500/100 spend offer no longer changes checkout totals.
+  // Promo follows settings. Zero settings apply nothing; 1500/100 still can.
   const checkout = await page.evaluate(() => {
-    SHOP_CONFIG.promoMin = 1500;
-    SHOP_CONFIG.promoDiscount = 100;
     const sample = (products || [])[0];
     if (!sample) return { ok: false, reason: 'no products' };
     cart.length = 0;
-    const qty = Math.ceil(1750 / Math.max(1, sample.price));
+    const qty = Math.max(2, Math.ceil(1750 / Math.max(1, sample.price)));
     cart.push({ id: sample.id, qty });
+    SHOP_CONFIG.shippingFee = 100;
+    SHOP_CONFIG.promoMin = 0;
+    SHOP_CONFIG.promoDiscount = 0;
     renderCart();
-    const subtotal = getCartSubtotal();
-    const disc = getPromoDiscount();
-    const payload = buildOrderPayload();
-    const breakdown = document.getElementById('cartBreakdown')?.textContent || '';
-    const goodsBeforeShip = getCartTotal() - getShippingFee();
-    return {
-      ok: true,
-      disc,
-      subtotal,
-      goodsBeforeShip,
-      payloadPromo: payload.promoDiscount,
-      payloadTotal: payload.total,
-      hasLine: /ส่วนลดโปรโมชั่น/.test(breakdown),
+    const off = {
+      disc: getPromoDiscount(),
+      subtotal: getCartSubtotal(),
+      shipping: getShippingFee(),
+      goods: getCartTotal() - getShippingFee(),
+      line: /ส่วนลดโปรโมชั่น/.test(document.getElementById('cartBreakdown')?.textContent || ''),
+      payloadPromo: buildOrderPayload().promoDiscount,
     };
+    SHOP_CONFIG.promoMin = 1500;
+    SHOP_CONFIG.promoDiscount = 100;
+    renderCart();
+    const on = {
+      disc: getPromoDiscount(),
+      payloadPromo: buildOrderPayload().promoDiscount,
+    };
+    SHOP_CONFIG.promoMin = 0;
+    SHOP_CONFIG.promoDiscount = 0;
+    return { ok: true, qty, off, on };
   });
   ok(
-    'checkout no longer applies the 1500/100 discount',
+    'promo is off when settings are 0, and shipping is 100 per piece',
     checkout.ok
-      && checkout.disc === 0
-      && checkout.subtotal >= 1750
-      && checkout.goodsBeforeShip === checkout.subtotal
-      && checkout.payloadPromo === 0
-      && checkout.hasLine === false,
+      && checkout.off.disc === 0
+      && checkout.off.payloadPromo === 0
+      && checkout.off.line === false
+      && checkout.off.goods === checkout.off.subtotal
+      && checkout.off.shipping === 100 * checkout.qty
+      && checkout.on.disc === 100
+      && checkout.on.payloadPromo === 100,
     JSON.stringify(checkout),
   );
 
